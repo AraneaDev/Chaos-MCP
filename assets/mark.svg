@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Chaos-MCP · 乱</title>
+  <rect width="64" height="64" rx="8" fill="#08090b"/>
+  <g fill="none" stroke="#3bff9e" stroke-width="4" stroke-linejoin="miter">
+    <path d="M7 13Q21 12 33 6M20 11V35M4 23H36M9 57V35H31V57M9 53H31"/>
+    <path d="M42 6V51Q42 56 47 56H53Q58 56 58 51V43"/>
+  </g>
+  <circle cx="56" cy="8" r="3" fill="#957aff"/>
+</svg>
