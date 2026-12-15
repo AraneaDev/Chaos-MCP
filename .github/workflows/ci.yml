@@ -22,7 +22,47 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'pull_request_target' }}
 
 jobs:
+  # Only nonempty pull requests confined to the listed docs paths qualify.
+  # Both sides of a rename count. Pushes and release evidence stay unchanged.
+  docs-scope:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - name: Keep full checks outside pull requests
+        if: github.event_name != 'pull_request'
+        run: echo "Full checks requested."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check every path in the proposed merge
+        id: classify
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          paths=$(mktemp)
+          trap 'rm -f "$paths"' EXIT
+          git diff --no-ext-diff --no-textconv --name-only --no-renames -z HEAD^1 HEAD > "$paths"
+          [[ -s "$paths" ]] || exit 0
+          while IFS= read -r -d '' file; do
+            case "$file" in
+              README.md | CONTRIBUTING.md | SECURITY.md) ;;
+              *) exit 0 ;;
+            esac
+          done < "$paths"
+          echo "docs_only=true" >> "$GITHUB_OUTPUT"
+      - name: Check documentation changes for whitespace errors
+        if: steps.classify.outputs.docs_only == 'true'
+        run: git diff --check HEAD^1 HEAD
+
   check:
+    needs: docs-scope
+    if: ${{ !cancelled() }}
     name: Full Check Pipeline (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -32,7 +72,13 @@ jobs:
         node-version: [24.x, 26.x]
 
     steps:
+      - name: Require a successful documentation check or classification
+        env:
+          RESULT: ${{ needs.docs-scope.result }}
+        shell: bash
+        run: test "$RESULT" = success
       - name: Checkout
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: actions/checkout@v7
 
       # A release-please PR's diff is version files, the manifest and a
@@ -45,12 +91,14 @@ jobs:
       # byte-identical to main costs minutes; a release that cannot merge costs
       # the release.
       - name: Setup Node.js ${{ matrix.node-version }}
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
       - name: Install dependencies
+        if: needs.docs-scope.outputs.docs_only != 'true'
         run: npm ci
 
       # The `npm run check` script runs all four stages sequentially:
@@ -59,13 +107,14 @@ jobs:
       # and locally. If any stage fails, subsequent stages are skipped
       # and the job fails — which becomes a required status check.
       - name: Run full check pipeline
+        if: needs.docs-scope.outputs.docs_only != 'true'
         run: npm run check
 
       # Separate typecheck step — runs even if `npm run check` fails,
       # so type errors are surfaced in CI logs regardless of which
       # pipeline stage failed first.
       - name: Typecheck
-        if: ${{ always() }}
+        if: needs.docs-scope.outputs.docs_only != 'true' && (always())
         run: npx tsc --noEmit
 
       # `tsc --noEmit` above uses tsconfig.json, which EXCLUDES src/__tests__ so
@@ -74,19 +123,21 @@ jobs:
       # discards types), and 271 errors accumulated unnoticed. Those are now all
       # fixed, so this step is a hard gate: any type error in a test fails CI.
       - name: Typecheck tests
-        if: ${{ always() }}
+        if: needs.docs-scope.outputs.docs_only != 'true' && (always())
         run: npm run typecheck:tests
 
       # Smoke test the CLI binary: verify --validate-config and
       # --validate-config --strict exit with the expected codes and
       # report warnings correctly to stderr.
       - name: 'CLI: validate-config smoke tests'
-        if: ${{ always() }}
+        if: needs.docs-scope.outputs.docs_only != 'true' && (always())
         run: npx vitest run src/__tests__/cli-validate-config.test.ts
 
   # Coverage runs once, not per matrix entry: the numbers do not differ by Node version, and
   # a second upload would only race the first for the same commit on Codecov.
   test:
+    needs: docs-scope
+    if: ${{ !cancelled() && needs.docs-scope.outputs.docs_only != 'true' }}
     name: Test with coverage
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -135,6 +186,8 @@ jobs:
             "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
   container-build:
+    needs: docs-scope
+    if: ${{ !cancelled() }}
     name: Container Build (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -158,13 +211,21 @@ jobs:
             smoke-command: infection --version
 
     steps:
+      - name: Require a successful documentation check or classification
+        env:
+          RESULT: ${{ needs.docs-scope.result }}
+        shell: bash
+        run: test "$RESULT" = success
       - name: Checkout
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: actions/checkout@v7
 
       - name: Set up Docker Buildx
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Build ${{ matrix.language }} image
+        if: needs.docs-scope.outputs.docs_only != 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -176,6 +237,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=container-${{ matrix.language }}
 
       - name: Smoke-test pinned mutation engine
+        if: needs.docs-scope.outputs.docs_only != 'true'
         run: docker run --rm chaos-mcp-${{ matrix.language }}:ci ${{ matrix.smoke-command }}
 
       # The step above answers "is the engine installed", which is not the same
@@ -186,4 +248,5 @@ jobs:
       # startup. Assert the POSIX utilities the engines reach for are present,
       # so a base-image change cannot quietly drop one again.
       - name: Smoke-test the utilities the engines shell out to
+        if: needs.docs-scope.outputs.docs_only != 'true'
         run: docker run --rm chaos-mcp-${{ matrix.language }}:ci sh -c 'command -v ps'
