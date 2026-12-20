@@ -151,8 +151,8 @@ Releases are automated by [release-please](https://github.com/googleapis/release
 3. Merging the Release PR creates the `vX.Y.Z` tag and GitHub Release, and the same
    workflow then builds and verifies the release.
 
-npm publish is currently dormant (the project is pre-release and not yet published to npm),
-so merging a Release PR does not publish a package — don't expect one.
+Chaos-MCP has no npm package, and none is planned. The publish step in the release workflow is
+switched off, so merging a Release PR creates a GitHub Release and no npm package.
 
 Maintainers should not hand-edit versions or `CHANGELOG.md`, and should not hand-create tags;
 these are all managed by release-please. If a release needs additional narrative notes, edit
