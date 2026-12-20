@@ -26,7 +26,7 @@ Chaos-MCP changes a copy of your code, runs your tests and shows which changes s
 
 ## Installation
 
-Build from source with Node.js 24.11 or newer. The npm package is unpublished.
+Build from source with Node.js 24.11 or newer. There is no npm package.
 
 ```bash
 git clone https://github.com/AraneaDev/Chaos-MCP.git

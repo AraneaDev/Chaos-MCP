@@ -13,10 +13,9 @@ suite, and report the mutants that survive.
 It exposes `audit_code_resilience` for one file, `triage_test_coverage` for a whole tree, and
 `estimate_audit` for a quick mutant count and timing estimate.
 
-> **Status:** pre-release. Chaos-MCP is **not yet published to npm**. The source is public on
-> [GitHub](https://github.com/AraneaDev/Chaos-MCP), so install from source (see
-> [Installation](#installation)). Any `npm install -g` or `npx` command in this guide
-> describes the planned published experience and does not work yet.
+> **Install from source.** Chaos-MCP has no npm package, and none is planned. The source is on
+> [GitHub](https://github.com/AraneaDev/Chaos-MCP), see [Installation](#installation). The
+> `chaos-mcp` entry on npm is a placeholder held by npm, so do not install that.
 
 ---
 
@@ -38,7 +37,7 @@ It exposes `audit_code_resilience` for one file, `triage_test_coverage` for a wh
 
 Chaos-MCP tracks the active Node LTS line and newer. You need **Node 24.11.0 or later**; CI runs 24.x and 26.x.
 
-While in development, the only supported install path is **from source**: clone the repo, build, and register the built entrypoint with your MCP client.
+The only supported install path is **from source**: clone the repo, build, and register the built entrypoint with your MCP client.
 
 ```bash
 git clone https://github.com/AraneaDev/Chaos-MCP.git
@@ -62,12 +61,10 @@ codex mcp add chaos-mcp -- node /absolute/path/to/Chaos-MCP/build/index.js
 claude mcp add chaos-mcp -- node /absolute/path/to/Chaos-MCP/build/index.js
 ```
 
-> **Planned (not available yet):** once published, install will be `npm install -g chaos-mcp` or run on demand via `npx chaos-mcp`. These do not work until the package ships to npm.
-
 ### Installation pitfalls
 
-- This is currently a source install: the npm package is not published, so
-  `npm install -g chaos-mcp` and `npx chaos-mcp` do not work yet.
+- `npm install -g chaos-mcp` and `npx chaos-mcp` do not install this project. Build it from
+  source as shown above.
 - The build requires Node 24.11.0 or newer. In a restricted sandbox,
   `npm run build` can fail only at its final child-process `chmod`; rerun
   `node_modules/.bin/tsc` and then `chmod +x build/index.js` if that happens.
