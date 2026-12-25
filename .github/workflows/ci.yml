@@ -59,6 +59,9 @@ jobs:
       - name: Check documentation changes for whitespace errors
         if: steps.classify.outputs.docs_only == 'true'
         run: git diff --check HEAD^1 HEAD
+      - name: Check the made parts of the README
+        if: steps.classify.outputs.docs_only == 'true'
+        run: node scripts/check-doc-kit.mjs
 
   check:
     needs: docs-scope
@@ -96,6 +99,10 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
+
+      - name: Check that the banner and the made parts of the README were not changed here
+        if: needs.docs-scope.outputs.docs_only != 'true'
+        run: node scripts/check-doc-kit.mjs
 
       - name: Install dependencies
         if: needs.docs-scope.outputs.docs_only != 'true'
