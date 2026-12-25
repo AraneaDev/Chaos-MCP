@@ -1,30 +1,29 @@
+<!-- aranea-top:start -->
 <div align="center">
 
-# Chaos-MCP
+<h1><picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+  <img src="assets/banner.svg" alt="Chaos-MCP: Would your tests catch a double booking?" width="100%">
+</picture></h1>
 
-<img src="assets/mark.svg" width="56" alt="">
+[Install](#install) · [Tool page](https://aranea.dev/tools/chaos-mcp)
 
-**Would your tests catch a double booking?**
-
-[Install](#installation) · [Guide](GUIDE.md) · [Tool page](https://aranea.dev/tools/chaos-mcp)
-
-[![Release](https://img.shields.io/github/v/release/AraneaDev/Chaos-MCP?label=release)](https://github.com/AraneaDev/Chaos-MCP/releases)
-[![Tool page](https://img.shields.io/badge/tool%20page-aranea.dev-0b7285)](https://aranea.dev/tools/chaos-mcp)
-[![CI](https://img.shields.io/github/actions/workflow/status/AraneaDev/Chaos-MCP/ci.yml?label=CI)](https://github.com/AraneaDev/Chaos-MCP/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/tests-3697%20passing-2b8a3e)](tests/)
-[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FAraneaDev%2FChaos-MCP%2Fgh-pages%2Fcoverage.json)](https://github.com/AraneaDev/Chaos-MCP/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/AraneaDev/Chaos-MCP?label=license&color=yellow)](./LICENSE)
-[![Language](https://img.shields.io/github/languages/top/AraneaDev/Chaos-MCP)](https://github.com/AraneaDev/Chaos-MCP)
-[![Last commit](https://img.shields.io/github/last-commit/AraneaDev/Chaos-MCP?label=last%20commit)](https://github.com/AraneaDev/Chaos-MCP/commits/main)
-[![Conventional Commits](https://img.shields.io/badge/commits-conventional-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
-[![MCP Observatory](https://mcpobservatory.com/servers/github:AraneaDev/Chaos-MCP/badge.svg)](https://mcpobservatory.com/servers/github:AraneaDev/Chaos-MCP/security)
-[![Status](https://img.shields.io/badge/status-in%20development-orange)](#quick-start)
+[![Release](https://img.shields.io/github/v/release/AraneaDev/Chaos-MCP?label=release&labelColor=191d26&color=00744a)](https://github.com/AraneaDev/Chaos-MCP/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/AraneaDev/Chaos-MCP/ci.yml?branch=main&label=CI&labelColor=191d26)](https://github.com/AraneaDev/Chaos-MCP/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/AraneaDev/Chaos-MCP?label=license&labelColor=191d26&color=5b3fe0)](LICENSE)
+[![MCP Observatory](https://mcpobservatory.com/servers/github:AraneaDev/Chaos-MCP/badge.svg)](https://mcpobservatory.com/servers/github:AraneaDev/Chaos-MCP)
 
 </div>
+<!-- aranea-top:end -->
 
 Chaos-MCP changes a copy of your code, runs your tests and shows which changes slipped through. Use it from an MCP client to check one file or rank the files in a Git diff.
 
-## Installation
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="assets/audit-light.svg">
+  <img src="assets/audit.svg" alt="An audit of src/tickets.ts: four of five changes were caught, and seats > 0 turned into seats >= 0 slipped through">
+</picture>
+
+## Install
 
 Build from source with Node.js 24.11 or newer. There is no npm package.
 
@@ -66,3 +65,13 @@ Tests for one seat and minus one seat both pass if `>` becomes `>=`. That change
 3. Repeat the audit with the same `filePath` and the saved `runId`. Look for the change under `nowKilled`.
 
 [Try the example](https://aranea.dev/tools/chaos-mcp) · [Read the full calls and results](GUIDE.md#quick-start) · [Rank files with triage](GUIDE.md#batch-triage-triage_test_coverage)
+
+<!-- aranea-end:start -->
+
+---
+
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+
+See the other [Aranea tools](https://aranea.dev/tools).
+
+<!-- aranea-end:end -->

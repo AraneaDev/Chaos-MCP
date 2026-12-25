@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820.8 300" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14">
+  <title>An audit of src/tickets.ts by Chaos-MCP</title>
+  <rect x=".5" y=".5" width="819.8" height="299" rx="8" fill="#08090b" stroke="#333b43"/>
+  <text xml:space="preserve" x="24.0" y="39" textLength="630.0" fill="#3bff9e">› audit_code_resilience {"filePath":"src/tickets.ts","outputFormat":"text"}</text>
+  <text xml:space="preserve" x="24.0" y="81" textLength="319.2" fill="#edf3f6">Chaos-MCP Audit Report: src/tickets.ts</text>
+  <text xml:space="preserve" x="24.0" y="102" textLength="394.8" fill="#3bff9e">Mutation score: 80.00% (4/5 killed, 1 survived)</text>
+  <text xml:space="preserve" x="24.0" y="123" textLength="226.8" fill="#edf3f6">Survivors (line: mutators):</text>
+  <text xml:space="preserve" x="40.8" y="144" textLength="436.8" fill="#ff6b80">2: [high] EqualityOperator  (seats &gt; 0 → seats &gt;= 0)</text>
+  <text xml:space="preserve" x="66.0" y="165" textLength="722.4" fill="#8b96a6">why: a comparison/boundary operator was swapped (e.g. `&gt;` -&gt; `&gt;=`); an off-by-one your</text>
+  <text xml:space="preserve" x="108.0" y="186" textLength="184.8" fill="#8b96a6">tests do not pin down.</text>
+  <text xml:space="preserve" x="66.0" y="207" textLength="663.6" fill="#8b96a6">hint: assert behavior at exactly the boundary value, not just clearly-inside or</text>
+  <text xml:space="preserve" x="116.4" y="228" textLength="159.6" fill="#8b96a6">clearly-outside it.</text>
+  <text xml:space="preserve" x="66.0" y="249" textLength="697.2" fill="#8b96a6">context: 1: export function canBook(seats: number) { | 2:   return seats &gt; 0 | 3: }</text>
+  <text xml:space="preserve" x="24.0" y="270" textLength="571.2" fill="#edf3f6">Add or strengthen tests targeting these lines to kill the survivors.</text>
+</svg>
